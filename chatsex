@@ -1,0 +1,78 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 0) Instalar o que falta\n",
+    "!pip -q install gradio==4.0 transformers accelerate diffusers"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 1) Baixar modelo NSFW pronto (4 GB)\n",
+    "!git clone https://huggingface.co/CompVis/stable-diffusion-v1-4 nsfw_model"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 2) Importar e criar pipeline\n",
+    "import torch\n",
+    "from diffusers import StableDiffusionPipeline\n",
+    "import gradio as gr\n",
+    "\n",
+    "pipe = StableDiffusionPipeline.from_pretrained(\"nsfw_model\", \n",
+    "                                               torch_dtype=torch.float16,\n",
+    "                                               safety_checker=None,\n",
+    "                                               requires_safety_checker=False).to(\"cuda\")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 3) Função que gera imagem\n",
+    "def gera_imagem(prompt):\n",
+    "    return pipe(prompt, num_inference_steps=20, guidance_scale=7.5).images[0]\n",
+    ]
+   }
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 4) Interface pronta (aparece link externo)\n",
+    "demo = gr.Interface(fn=gera_imagem, inputs=\"text\", outputs=\"image\", title=\"NSFW Real-Time\")\n",
+    "demo.launch(share=True)   # share=True cria link público"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python",
+   "version": "3.10.0"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 4
+}
+“Commit message”: initial notebook 
